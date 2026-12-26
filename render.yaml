@@ -1,0 +1,40 @@
+# Render Blueprint for Haat backends. Frontend goes to Vercel (root dir: frontend).
+# Values marked sync:false are asked for once when you create the Blueprint.
+services:
+  - type: web
+    name: haat-spring
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./spring-service/Dockerfile
+    dockerContext: ./spring-service
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_URL          # jdbc:postgresql://HOST/DBNAME?sslmode=require
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET      # 32+ chars, SAME value as haat-node
+        sync: false
+      - key: CORS_ORIGIN     # https://<your-app>.vercel.app  (no trailing slash)
+        sync: false
+
+  - type: web
+    name: haat-node
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./node-service/Dockerfile
+    dockerContext: ./node-service
+    healthCheckPath: /health
+    envVars:
+      - key: MONGO_URL       # mongodb+srv://USER:PASS@cluster/marketplace?retryWrites=true&w=majority
+        sync: false
+      - key: SPRING_URL      # public URL of haat-spring, e.g. https://haat-spring.onrender.com
+        sync: false
+      - key: JWT_SECRET      # SAME value as haat-spring
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
